@@ -84,7 +84,7 @@ export class DefaultEvent<T extends EventType = DefaultEventData> extends Abstra
 			const branchName = branchNames[i];
 			const events = this.data[branchName as keyof typeof this.data] as AbstractEvent<any>[] ?? [];
 			this.children[i] = {
-				title: branchName,
+				title: branchNames.length > 1 ? branchName : undefined,
 				events,
 				draggable: false
 			};
