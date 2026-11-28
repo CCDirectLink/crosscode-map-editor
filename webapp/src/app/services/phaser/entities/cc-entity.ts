@@ -470,7 +470,7 @@ export abstract class CCEntity extends BaseObject {
 			level: this.details.level.offset ? this.details.level : this.details.level.level,
 			settings: this.details.settings,
 		};
-		return JSON.parse(JSON.stringify(out));
+		return Helper.copy(out);
 	}
 	
 	public abstract getScaleSettings(): ScaleSettings | undefined;
