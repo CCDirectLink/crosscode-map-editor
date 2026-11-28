@@ -1,4 +1,3 @@
-import { Helper } from '../../../../services/phaser/helper';
 import { Label } from '../../../../models/events';
 import { AbstractEvent, EventType } from './abstract-event';
 import { DefaultEvent } from './default-event';
@@ -13,6 +12,10 @@ export interface ShowModalChoiceData extends EventType {
 }
 
 export class ShowModalChoice extends DefaultEvent<ShowModalChoiceData> {
+    override getBranchNames(): string[] | undefined {
+        return Object.keys(this.data.options);
+    }
+
     override update() {
         this.children = [];
         this.info = this.combineStrings(
@@ -27,22 +30,6 @@ export class ShowModalChoice extends DefaultEvent<ShowModalChoiceData> {
                 draggable: false
             };
         });
-    }
-
-    override export(): ShowModalChoiceData {
-        const out: ShowModalChoiceData = {
-            type: this.data.type,
-            text: this.data.text,
-            options: this.data.options,
-        };
-        this.children.forEach((child, index) => {
-            if (!child.events) {
-                console.error('wtf', this);
-            }
-            out[index] = child.events.map(v => v.export());
-        });
-        
-        return Helper.copy(out);
     }
 
     protected override generateNewDataInternal() {

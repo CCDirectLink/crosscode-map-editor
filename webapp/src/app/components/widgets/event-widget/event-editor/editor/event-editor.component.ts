@@ -15,6 +15,7 @@ import { FlexModule } from '@angular/flex-layout/flex';
 import { NgClass } from '@angular/common';
 import { ExtendedModule } from '@angular/flex-layout/extended';
 import { RowTextComponent } from '../row-text/row-text.component';
+import { Helper } from '../../../../../services/phaser/helper';
 
 @Component({
 	selector: 'app-event-editor',
@@ -86,7 +87,7 @@ export class EventEditorComponent implements OnChanges, OnInit {
 	}
 	
 	ngOnChanges() {
-		const eventCopy: EventArray = JSON.parse(JSON.stringify(this.eventData));
+		const eventCopy = Helper.copy(this.eventData) as EventArray;
 		try {
 			const {events} = destructureEventArray(eventCopy);
 			this.workingData = events?.map((val: EventType) => this.helper.getEventFromType(val, this.actionStep)) ?? [];
@@ -335,7 +336,7 @@ export class EventEditorComponent implements OnChanges, OnInit {
 		if (this.copiedNode) {
 			this.history.add(this.getParent(this.selectedNode));
 			
-			const cpy = JSON.parse(JSON.stringify(this.copiedNode.data?.export()));
+			const cpy = Helper.copy(this.copiedNode.data?.export());
 			const event = this.helper.getEventFromType(cpy, this.actionStep);
 			
 			const index = !this.selectedNode ? 0 : this.getIndex(this.selectedNode!);

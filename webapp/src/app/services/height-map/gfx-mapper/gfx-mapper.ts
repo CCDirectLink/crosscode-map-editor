@@ -1,4 +1,5 @@
 import { Point } from '../../../models/cross-code-map';
+import { Helper } from '../../phaser/helper';
 import { GFX_TYPE } from '../heightmap.constants';
 import { ChipsetBase, ChipsetConfig, GfxMap, GfxMaps, GFX_MAPS } from './gfx-mapper.constants';
 
@@ -23,7 +24,7 @@ export class GfxMapper {
 	}
 	
 	private copySettings(mappingSettings: ChipsetBase) {
-		const result: ChipsetMapping = JSON.parse(JSON.stringify(mappingSettings));
+		const result = Helper.copy(mappingSettings) as ChipsetMapping;
 		if (mappingSettings.mappingType) {
 			result.mapping = GFX_MAPS[mappingSettings.mappingType];
 		}

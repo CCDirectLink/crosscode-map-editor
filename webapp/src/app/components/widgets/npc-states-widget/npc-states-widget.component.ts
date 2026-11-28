@@ -10,6 +10,7 @@ import { OverlayService } from '../../dialogs/overlay/overlay.service';
 import { AbstractWidget } from '../abstract-widget';
 import { EventType, WMTypes } from '../event-widget/event-registry/abstract-event';
 import { NpcStatesComponent } from './npc-states/npc-states.component';
+import { Helper } from '../../../services/phaser/helper';
 
 export interface NPCState {
 	reactType: string;
@@ -76,7 +77,7 @@ export class NPCStatesWidgetComponent extends AbstractWidget implements OnInit, 
 		
 		this.ref = obj.ref;
 		
-		obj.instance.states = JSON.parse(JSON.stringify(this.npcStates));
+		obj.instance.states = Helper.copy(this.npcStates);
 		
 		obj.instance.exit.subscribe((v: any) => {
 			obj.ref.close();
