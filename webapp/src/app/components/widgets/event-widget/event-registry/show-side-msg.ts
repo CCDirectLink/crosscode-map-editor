@@ -8,7 +8,6 @@ interface ShowSideMsgData extends EventType {
 }
 
 export class ShowSideMsg extends DefaultEvent<ShowSideMsgData> {
-	
 	override update() {
 		this.info = this.combineStrings(
 			this.getTypeString('#fa5aff'),

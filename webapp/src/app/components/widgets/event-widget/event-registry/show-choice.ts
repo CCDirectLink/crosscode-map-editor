@@ -1,4 +1,3 @@
-import { Helper } from '../../../../services/phaser/helper';
 import { Label, Person } from '../../../../models/events';
 import { AbstractEvent, EventType } from './abstract-event';
 import { DefaultEvent } from './default-event';
@@ -34,25 +33,6 @@ export class ShowChoice extends DefaultEvent<ShowChoiceData> {
 				draggable: false
 			};
 		});
-	}
-	
-	
-	override export(): ShowChoiceData {
-		const out: ShowChoiceData = {
-			type: this.data.type,
-			person: this.data.person,
-			options: this.data.options,
-			columns: this.data.columns,
-			forceWidth: this.data.forceWidth
-		};
-		this.children.forEach((child, index) => {
-			if (!child.events) {
-				console.error('wtf', this);
-			}
-			out[index] = child.events.map(v => v.export());
-		});
-		
-		return Helper.copy(out);
 	}
 	
 	protected override generateNewDataInternal() {

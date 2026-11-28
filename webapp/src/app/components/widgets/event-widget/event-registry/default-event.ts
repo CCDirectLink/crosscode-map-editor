@@ -2,6 +2,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AttributeValue, EntityAttributes } from '../../../../services/phaser/entities/cc-entity';
 import { AbstractEvent, EventType } from './abstract-event';
 import { Globals } from '../../../../services/globals';
+import { Helper } from '../../../../services/phaser/helper';
 
 export interface ActionsJson {
 	[key: string]: JsonEventType;
@@ -90,6 +91,19 @@ export class DefaultEvent<T extends EventType = DefaultEventData> extends Abstra
 			};
 
 		}
+	}
+
+	override export(): T {
+		const branchNames = this.getBranchNames();
+		if (!branchNames) {
+			return super.export();
+		}
+		const newData: any = { ...this.data, };
+		for (let i = 0; i < branchNames.length; i++) {
+			const branchName = branchNames[i];
+			newData[branchName] = this.children[i].events.map(v => v.export());
+		}
+		return Helper.copy(newData) as T;
 	}
 	
 	protected generateNewDataInternal() {
