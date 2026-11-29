@@ -1,68 +1,52 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { FlexModule } from '@angular/flex-layout/flex';
+import { Component, effect, ElementRef, input, linkedSignal, output, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { NgStyle } from '@angular/common';
-import { ExtendedModule } from '@angular/flex-layout/extended';
 
 @Component({
     selector: 'app-floating-window',
     templateUrl: './floating-window.component.html',
     styleUrls: ['./floating-window.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CdkDrag, FlexModule, CdkDragHandle, MatButton, NgStyle, ExtendedModule]
+    imports: [CdkDrag, CdkDragHandle, MatButton]
 })
-export class FloatingWindowComponent implements OnInit, OnChanges {
+export class FloatingWindowComponent {
+	public readonly visible = input(true);
+	public readonly title = input('no title');
 	
-	@Input() visible = true;
-	@Input() title = 'no title';
+	public readonly height = input('');
+	public readonly width = input('');
+	public readonly top = input<string | number>(0);
+	public readonly right = input<string | number>(0);
 	
-	@Input() height = '';
-	@Input() width = '';
-	@Input() top: string | number = 0;
-	@Input() right: string | number = 0;
+	public readonly showClose = input(false);
+	public readonly showMin = input(true);
 	
-	@Input() showClose = false;
-	@Input() showMin = true;
-	
-	@Output() close = new EventEmitter<void>();
-	@Output() dragEnd = new EventEmitter<void>();
-	
-	contentStyle = {
-		height: this.height,
-		display: ''
-	};
-	
-	constructor() {
-	}
-	
-	ngOnInit() {
-		this.updateContentStyle();
-	}
-	
-	ngOnChanges(changes: SimpleChanges): void {
-		if (changes['visible']) {
-			this.updateContentStyle();
+	public readonly close = output<void>();
+	public readonly dragEnd = output<void>();
+	public readonly resize = output<{ width: number, height: number; }>();
+
+	protected readonly isVisible = linkedSignal(this.visible);
+
+	private readonly content = viewChild<ElementRef<HTMLDivElement>>('content');
+
+	private readonly _resizeObserver = effect((cleanup) => {
+		const content = this.content();
+		if (!content) {
+			return;
 		}
-	}
+		const observer = new ResizeObserver((entries) => this.resize.emit(entries[0].contentRect));
+		observer.observe(content.nativeElement);
+		cleanup(() => observer.disconnect());
+	});
 	
-	private updateContentStyle() {
-		this.contentStyle = {
-			height: this.visible ? this.height : '0',
-			display: this.visible ? 'inherit' : 'none'
-		};
-	}
-	
-	onDragEnd() {
+	protected onDragEnd() {
 		this.dragEnd.emit();
 	}
 	
-	toggle() {
-		this.visible = !this.visible;
-		this.updateContentStyle();
+	protected toggle() {
+		this.isVisible.update(visible => !visible);
 	}
 	
-	onClose() {
+	protected onClose() {
 		this.close.emit();
 	}
 	

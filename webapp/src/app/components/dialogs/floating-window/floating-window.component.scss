@@ -5,14 +5,21 @@ $toolbarHeight: 32px;
 	min-width: 100px;
 	position: absolute;
 	z-index: 100;
+	
+}
+
+.is-resizable {
+	resize: both;
+	overflow: hidden;
+    direction: rtl;
+
+	& > ::ng-deep * {
+		direction: ltr;
+	}
 }
 
 .ng-draggable {
 	cursor: move;
-}
-
-.title {
-	user-select: none;
 }
 
 .toolbar {
@@ -48,8 +55,3 @@ $toolbarHeight: 32px;
 	min-height: 0;
 	height: 100px !important;
 }
-
-.content {
-	height: 100%;
-}
-

@@ -1,11 +1,11 @@
 import * as Phaser from 'phaser';
-import { Subscription } from 'rxjs';
+import { distinctUntilChanged, filter, map, Subscription } from 'rxjs';
 import { Globals } from '../../../../services/globals';
+import { BaseTileDrawer } from '../../../../services/phaser/BaseTileDrawer';
 import { Helper } from '../../../../services/phaser/helper';
 import { MapPan } from '../../../../services/phaser/map-pan';
 import { CCMapLayer } from '../../../../services/phaser/tilemap/cc-map-layer';
 import { customPutTilesAt } from '../../../../services/phaser/tilemap/layer-helper';
-import { BaseTileDrawer } from '../../../../services/phaser/BaseTileDrawer';
 
 export class TileSelectorScene extends Phaser.Scene {
 	
@@ -66,6 +66,17 @@ export class TileSelectorScene extends Phaser.Scene {
 			
 			const start = Helper.indexToPoint(baseTile.id, this.tilesetWidth);
 			this.baseDrawer.drawRect(width + 1, height + 1, start.x * Globals.TILE_SIZE, start.y * Globals.TILE_SIZE);
+		}));
+
+		this.subs.push(Globals.mapLoaderService.selectedLayer.pipe(
+			map(layer => layer?.details?.tilesetName),
+			filter(tileset => !!tileset),
+			distinctUntilChanged(),
+		).subscribe(() => {
+			const camera = this.cameras.main;
+			camera.scrollX = 0;
+			camera.scrollY = 0;
+			camera.zoom = 1;
 		}));
 		
 		const pan = new MapPan(this, 'mapPan');
