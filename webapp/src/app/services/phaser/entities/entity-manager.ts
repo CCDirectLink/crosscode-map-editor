@@ -303,10 +303,10 @@ export class EntityManager extends BaseObject {
 					step.x *= 4;
 					step.y *= 4;
 				}
-				this.selectedEntities.forEach(entity => {
+				for (const entity of this.selectedEntities) {
 					entity.addPosition(dir.x * step.x, dir.y * step.y);
 					entity.updateZIndex();
-				});
+				}
 				this.arrowKeyMoved = true;
 			},
 		});
