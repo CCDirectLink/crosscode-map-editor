@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+### Added
+- Selected entities can be moved with the arrow keys (Shift for 5x)
+
 ### Fixed
 - Event steps now format array properties (e.g. enemies of START_PVP_BATTLE) instead of [object Object]
 - Fixed an issue where keyboard shortcuts conflicted with input elements [#364](https://github.com/CCDirectLink/crosscode-map-editor/issues/364)
