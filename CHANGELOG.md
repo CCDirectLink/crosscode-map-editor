@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 ### Fixed
 - Event steps now format array properties (e.g. enemies of START_PVP_BATTLE) instead of [object Object]
+- Fixed an issue where keyboard shortcuts conflicted with input elements [#364](https://github.com/CCDirectLink/crosscode-map-editor/issues/364)
+
+### Changed
+- Reduced the minimum size of TeleportGround and TouchTrigger to 8
 
 ## [2.8.0] 2026-11-26
 ### Added
