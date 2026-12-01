@@ -1,23 +1,28 @@
 <div class="container mat-elevation-z8"
-     [style.width]="width"
-     [style.top]="top"
-     [style.right]="right"
+     [style.top]="top()"
+     [style.right]="right()"
      (stopped)="onDragEnd()"
      cdkDrag
 >
-	<div class="toolbar" fxLayout="row" fxLayoutAlign="center" cdkDragHandle>
-		<span fxFlexAlign="center" class="title" style="pointer-events: none;" fxFlex>{{ title }}</span>
-		@if (showMin) {
-			<button mat-button color="primary" fxFlexAlign="center" class="toolbar-button minimize-button"
-			        (click)="toggle()">-
+	<div class="toolbar flex flex-row items-center" cdkDragHandle>
+		<span class="select-none pointer-events-none grow">{{ title() }}</span>
+		@if (showMin()) {
+			<button mat-button color="primary" class="toolbar-button minimize-button" (click)="toggle()">
+				-
 			</button>
-		} @if (showClose) {
-		<button mat-button color="warn" fxFlexAlign="center" class="toolbar-button close-button"
-		        (click)="onClose()">x
+		} @if (showClose()) {
+		<button mat-button color="warn" class="toolbar-button close-button" (click)="onClose()">
+			x
 		</button>
 	}
 	</div>
-	<div class="content" [ngStyle]="contentStyle">
-		<ng-content [ngStyle]="{display: visible ? 'inherit' : 'none'}"></ng-content>
+	<div 
+     	[style.width]="width()"
+		[style.height]="height()"
+		[style.display]="isVisible() ? 'inherit' : 'none'"
+	 	[class.is-resizable]="isVisible()" 
+		#content>
+
+		<ng-content></ng-content>
 	</div>
 </div>

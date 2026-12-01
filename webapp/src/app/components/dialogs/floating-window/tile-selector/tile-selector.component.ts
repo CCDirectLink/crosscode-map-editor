@@ -1,35 +1,39 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import * as Phaser from 'phaser';
 
 import { EditorView } from '../../../../models/editor-view';
 import { GlobalEventsService } from '../../../../services/global-events.service';
-import { TileSelectorScene } from './tile-selector.scene';
 import { FloatingWindowComponent } from '../floating-window.component';
+import { TileSelectorScene } from './tile-selector.scene';
 
 
 @Component({
 	selector: 'app-tile-selector',
 	templateUrl: './tile-selector.component.html',
 	styleUrls: ['./tile-selector.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FloatingWindowComponent],
+	host: {
+		'(window:resize)': 'onResize()'
+	}
 })
 export class TileSelectorComponent implements AfterViewInit, OnDestroy {
 	private display?: Phaser.Game;
 	private scene?: TileSelectorScene;
-	hide = false;
+	protected readonly hide = signal(false);
+	
+	private readonly content = viewChild<ElementRef<HTMLDivElement>>('content');
 	
 	constructor() {
 		const globalEvents = inject(GlobalEventsService);
 		const router = inject(Router);
 		
-		globalEvents.currentView.subscribe(view => this.hide = view !== EditorView.Layers);
+		globalEvents.currentView.subscribe(view => this.hide.set(view !== EditorView.Layers));
 		
 		// TODO: floating windows should be handled globally
 		router.events.subscribe(event => {
 			if (event instanceof NavigationStart) {
-				this.hide = event.url === '/3d';
+				this.hide.set(event.url === '/3d');
 			}
 		});
 	}
@@ -51,18 +55,26 @@ export class TileSelectorComponent implements AfterViewInit, OnDestroy {
 			zoom: 1,
 			scene: [this.scene],
 		});
+
+		this.onResize();
 	}
 	
 	ngOnDestroy() {
 		this.display?.destroy(true);
 	}
 	
-	@HostListener('window:resize', ['$event'])
-	onResize(event: Event) {
+	onResize() {
 		if (!this.display) {
 			return;
 		}
 		this.display.scale.refresh();
+		
+		const scale = this.getScale();
+		this.display.scale.resize(
+			scale.width,
+			scale.height,
+		);
+		this.display.scale.setZoom(1 / window.devicePixelRatio);
 	}
 	
 	onDragEnd() {
@@ -71,5 +83,19 @@ export class TileSelectorComponent implements AfterViewInit, OnDestroy {
 		}
 		
 		this.scene.resize();
+	}
+
+	private getScale() {
+		const rect = this.content()?.nativeElement.getBoundingClientRect();
+		if (!rect) {
+			return {
+				width: 400 * window.devicePixelRatio,
+				height: 1200 * window.devicePixelRatio,
+			};
+		}
+		return {
+			width: rect.width * window.devicePixelRatio,
+			height: rect.height * window.devicePixelRatio,
+		};
 	}
 }

@@ -1,9 +1,12 @@
-<app-floating-window [right]="'4px'"
-                     [top]="'240px'"
-                     [title]="'Tile selector'"
+<app-floating-window right="4px"
+                     top="240px"
+                     height="calc(100vh - 400px)"
+                     width="400px"
+                     title="Tile selector"
                      (dragEnd)="onDragEnd()"
-                     [style.display]="hide ? 'none' : ''">
-	<div class="tile-selector-container">
+                     (resize)="onResize()"
+                     [style.display]="hide() ? 'none' : ''">
+	<div class="tile-selector-container size-full" #content>
 		<div id="tile-selector-content"></div>
 	</div>
 </app-floating-window>
