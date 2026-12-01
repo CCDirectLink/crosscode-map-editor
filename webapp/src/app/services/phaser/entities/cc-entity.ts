@@ -9,6 +9,7 @@ import { type AbstractWidget } from '../../../components/widgets/abstract-widget
 import { type ArrayWidgetSub } from '../../../components/widgets/array-widget/array-widget.component';
 import { Globals } from '../../globals';
 import { BaseObject } from '../base-object';
+import { Collision } from '../collision';
 
 
 export interface ScaleSettings {
@@ -98,6 +99,7 @@ export abstract class CCEntity extends BaseObject {
 	
 	// input (is handled mostly by entity manager)
 	private collisionImage!: Phaser.GameObjects.Graphics;
+	private collisionLine!: Phaser.GameObjects.Line;
 	private inputZone!: Phaser.GameObjects.Zone;
 	
 	private _selected = false;
@@ -162,7 +164,11 @@ export abstract class CCEntity extends BaseObject {
 		this.collisionImage = collImg;
 		
 		collImg.alpha = 0;
-		
+
+		const collLine = this.scene.add.line(0, 0, 0, 0, 0, 0, 0xff0000, 0.8).setLineWidth(0.5);
+		this.container.add(collLine);
+		this.collisionLine = collLine;
+
 		this.inputZone = this.scene.add.zone(0, 0, 50, 50);
 		this.inputZone.setOrigin(0);
 		this.inputZone.setData('entity', this);
@@ -229,13 +235,28 @@ export abstract class CCEntity extends BaseObject {
 					container.y += settings.size.y - diffY;
 				}
 			}
+			
+			this.collisionLine.setTo(0, 0, 0, this.getHeight());
 			this.updateZIndex();
 		}
+	}
+
+	private getHeight() {
+		const size = this.getActualSize();
+
+		const x = this.container.x + size.x / 2;
+		const y = this.container.y + size.y / 2;
+
+		const start = -this.levelOffset + (this.entitySettings.bboxYOffset ?? 0);
+		
+		return Collision.findHeightAboveGround(x, y, start);
 	}
 	
 	addPosition(x: number, y: number) {
 		this.container.x += x;
 		this.container.y += y;
+
+		this.collisionLine.setTo(0, 0, 0, this.getHeight());
 	}
 	
 	updateSettings() {
@@ -389,6 +410,8 @@ export abstract class CCEntity extends BaseObject {
 		if (this.text) {
 			this.container.bringToTop(this.text);
 		}
+		
+		this.collisionLine.setTo(0, 0, 0, this.getHeight());
 		
 		this.drawBoundingBox();
 		Globals.globalEventsService.updateEntitySettings.next(this);
@@ -660,6 +683,11 @@ export abstract class CCEntity extends BaseObject {
 		
 		collImg.x = inputArea.x;
 		collImg.y = inputArea.y - (size.z || 0) + this.levelOffset + (this.entitySettings.bboxYOffset ?? 0);
+
+		const collLine = this.collisionLine;
+		
+		collLine.x = size.x / 2;
+		collLine.y = size.y / 2 + this.levelOffset + (this.entitySettings.bboxYOffset ?? 0);
 		
 		const shape = new Phaser.Geom.Rectangle(0, 0, size.x, size.y + (size.z || 0));
 		
